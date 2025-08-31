@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ 高级AI音质增强</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e1b4b, #1e3a8a, #312e81);
+            color: white;
+            padding: 24px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .header p {
+            color: #bfdbfe;
+            font-size: 1.125rem;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        
+        @media (min-width: 1024px) {
+            .grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 24px;
+        }
+        
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(147, 197, 253, 0.5);
+            border-radius: 8px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: rgb(147, 197, 253);
+        }
+        
+        .upload-area svg {
+            width: 48px;
+            height: 48px;
+            color: rgb(147, 197, 253);
+            margin: 0 auto 16px;
+        }
+        
+        .file-info {
+            margin-top: 16px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+        
+        .preset-card {
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .preset-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .preset-card.selected {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgb(96, 165, 250);
+        }
+        
+        .voice-clone-item {
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 12px;
+        }
+        
+        .voice-clone-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .voice-clone-item.selected {
+            background: rgba(168, 85, 247, 0.3);
+            border-color: rgb(196, 144, 254);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+        }
+        
+        .btn-secondary {
+            background: rgba(59, 130, 246, 0.2);
+            color: rgb(147, 197, 253);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .processing-step {
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .processing-step.active {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: rgba(74, 222, 128, 0.5);
+        }
+        
+        .step-indicator {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            background: #6b7280;
+            color: white;
+        }
+        
+        .step-indicator.completed {
+            background: #10b981;
+        }
+        
+        .audio-player {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        
+        .play-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            transition: background-color 0.3s;
+        }
+        
+        .play-btn:hover {
+            background: #2563eb;
+        }
+        
+        .track-item {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .quality-badge {
+            color: #10b981;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        
+        .modal-content {
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            color: rgb(191, 219, 254);
+            margin-bottom: 8px;
+        }
+        
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+        }
+        
+        .form-input::placeholder {
+            color: rgb(147, 197, 253);
+        }
+        
+        .record-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin: 0 auto;
+        }
+        
+        .record-btn.recording {
+            background: #ef4444;
+            animation: pulse 2s infinite;
+        }
+        
+        .record-btn:not(.recording) {
+            background: #3b82f6;
+        }
+        
+        .record-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+        
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid white;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .success-message {
+            padding: 12px;
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(74, 222, 128, 0.5);
+            border-radius: 8px;
+            color: #10b981;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+        
+        .info-message {
+            padding: 12px;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(96, 165, 250, 0.5);
+            border-radius: 8px;
+            color: #3b82f6;
+            font-size: 0.75rem;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            padding-top: 16px;
+        }
+        
+        .btn-cancel {
+            flex: 1;
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #4b5563;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            margin-top: 8px;
+        }
+        
+        select option {
+            background: #1f2937;
+            color: white;
+        }
+        
+        .selected-voice {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(196, 144, 254, 0.5);
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+        
+        .voice-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            font-size: 0.875rem;
+            color: rgb(191, 219, 254);
+            margin-top: 8px;
+        }
+        
+        .delete-btn {
+            color: #ef4444;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+        }
+        
+        .delete-btn:hover {
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>✨ 高级AI音质增强</h1>
+            <p>Professional AI-powered audio enhancement service</p>
+        </div>
+
+        <div class="grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Upload Section -->
+                <div class="card">
+                    <h2>音频上传</h2>
+                    <div class="upload-area" onclick="document.getElementById('audio-upload').click()">
+                        <svg data-lucide="upload"></svg>
+                        <p style="margin-bottom: 8px;">点击上传音频文件</p>
+                        <p style="color: rgb(191, 219, 254); font-size: 0.875rem;">支持 MP3, WAV, FLAC, M4A 等格式</p>
+                    </div>
+                    <input type="file" id="audio-upload" accept="audio/*" style="display: none;" onchange="handleFileUpload(event)">
+                    <div id="file-info" class="file-info hidden">
+                        <p id="file-name" style="font-weight: 500; margin-bottom: 4px;"></p>
+                        <p id="file-size" style="color: rgb(191, 219, 254); font-size: 0.875rem;"></p>
+                    </div>
+                </div>
+
+                <!-- Voice Cloning Section -->
+                <div class="card">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                        <h2>
+                            <svg data-lucide="user" style="width: 20px; height: 20px;"></svg>
+                            声音克隆管理
+                        </h2>
+                        <button class="btn btn-primary" onclick="showVoiceCloneModal()">
+                            <svg data-lucide="mic" style="width: 16px; height: 16px;"></svg>
+                            创建新声音
+                        </button>
+                    </div>
+
+                    <div id="voice-clones-list">
+                        <!-- Voice clones will be populated here -->
+                    </div>
+
+                    <div id="selected-voice-info" class="selected-voice hidden">
+                        <p><span style="color: rgb(196, 144, 254);">已选择:</span> <span id="selected-voice-name"></span> 
+                        <span style="color: rgb(196, 144, 254); margin-left: 8px;">质量:</span> <span id="selected-voice-quality"></span>%</p>
+                    </div>
+                </div>
+
+                <!-- Presets -->
+                <div class="card">
+                    <h2>专业增强预设</h2>
+                    <div class="presets-grid" id="presets-grid">
+                        <!-- Presets will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Advanced Settings -->
+                <div class="card">
+                    <h2>
+                        <svg data-lucide="settings" style="width: 20px; height: 20px;"></svg>
+                        高级设置
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">输出格式</label>
+                        <select id="output-format" class="form-input">
+                            <option value="wav">WAV (无损)</option>
+                            <option value="mp3">MP3 (320kbps)</option>
+                            <option value="flac">FLAC (无损压缩)</option>
+                            <option value="m4a">M4A (高质量)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">处理质量</label>
+                        <select id="processing-quality" class="form-input">
+                            <option value="standard">标准 (快速)</option>
+                            <option value="high" selected>高质量 (推荐)</option>
+                            <option value="maximum">最高质量 (较慢)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">增强强度</label>
+                        <input type="range" id="enhancement-strength" min="0" max="100" value="75" 
+                               style="width: 100%; margin: 8px 0;">
+                        <div style="display: flex; justify-content: space-between; color: rgb(191, 219, 254); font-size: 0.875rem;">
+                            <span>轻度</span>
+                            <span id="strength-value">75%</span>
+                            <span>强烈</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="auto-normalize" checked style="margin: 0;">
+                            <span class="form-label" style="margin: 0;">自动音量标准化</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="stereo-enhancement" checked style="margin: 0;">
+                            <span class="form-label" style="margin: 0;">立体声增强</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Processing -->
+                <div id="processing-section" class="card hidden">
+                    <h2>智能处理流程</h2>
+                    <div id="processing-steps">
+                        <!-- Processing steps will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Audio Player -->
+                <div id="audio-player-section" class="card hidden">
+                    <h2>音频播放</h2>
+                    <audio id="audio-player" onended="setPlayState(false)"></audio>
+                    
+                    <div class="audio-player">
+                        <button id="play-btn" class="play-btn" onclick="togglePlayback()">
+                            <svg id="play-icon" data-lucide="play" style="width: 24px; height: 24px; margin-left: 2px;"></svg>
+                            <svg id="pause-icon" data-lucide="pause" style="width: 24px; height: 24px; display: none;"></svg>
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="form-label">当前轨道</label>
+                        <select id="track-selector" onchange="changeTrack()">
+                            <option value="original">原始音频</option>
+                        </select>
+                    </div>
+
+                    <div id="voice-clone-indicator" class="selected-voice hidden">
+                        <p style="color: rgb(196, 144, 254); font-size: 0.875rem;">
+                            使用声音克隆: <span id="current-voice-clone"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Process Button -->
+                <div class="card">
+                    <button id="process-btn" class="btn btn-primary" style="width: 100%;" onclick="startProcessing()" disabled>
+                        <svg data-lucide="zap" style="width: 20px; height: 20px;"></svg>
+                        开始AI增强处理
+                    </button>
+                </div>
+
+                <!-- Output Tracks -->
+                <div id="output-tracks-section" class="card hidden">
+                    <h2>增强的轨道输出</h2>
+                    <div id="output-tracks">
+                        <!-- Output tracks will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Download All -->
+                <div id="download-all-section" class="card hidden">
+                    <h2>批量下载</h2>
+                    <button class="btn" style="width: 100%; background: linear-gradient(135deg, #10b981, #3b82f6); color: white;" onclick="downloadAll()">
+                        <svg data-lucide="download" style="width: 20px; height: 20px;"></svg>
+                        下载全部轨道
+                    </button>
+                    <p style="color: rgb(191, 219, 254); font-size: 0.875rem; margin-top: 8px; text-align: center;">
+                        将下载所有 <span id="track-count">0</span> 个增强轨道
+                    </p>
+                </div>
+
+                <!-- Usage Statistics -->
+                <div class="card">
+                    <h2>
+                        <svg data-lucide="pie-chart" style="width: 20px; height: 20px;"></svg>
+                        使用统计
+                    </h2>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #10b981;">5</div>
+                            <div style="color: rgb(191, 219, 254); font-size: 0.875rem;">本月处理</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #3b82f6;">95</div>
+                            <div style="color: rgb(191, 219, 254); font-size: 0.875rem;">剩余配额</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 16px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span style="font-size: 0.875rem; color: rgb(191, 219, 254);">配额使用</span>
+                            <span style="font-size: 0.875rem; color: rgb(191, 219, 254);">5%</span>
+                        </div>
+                        <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                            <div style="width: 5%; height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Clone Modal -->
+    <div id="voice-clone-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 16px;">创建新的声音克隆</h3>
+            
+            <div class="form-group">
+                <label class="form-label">模型名称</label>
+                <input type="text" id="voice-model-name" class="form-input" placeholder="输入声音模型名称">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">录制训练样本</label>
+                <div style="text-align: center; margin: 16px 0;">
+                    <button id="record-btn" class="record-btn" onclick="toggleRecording()">
+                        <svg data-lucide="mic" style="width: 32px; height: 32px;"></svg>
+                    </button>
+                </div>
+                
+                <p id="record-status" style="text-align: center; font-size: 0.875rem; color: rgb(191, 219, 254); margin: 12px 0;">
+                    点击开始录制
+                </p>
+
+                <div id="recorded-samples" class="success-message hidden">
+                    ✓ 已录制 <span id="sample-count">0</span> 个音频样本
+                </div>
+            </div>
+
+            <div class="info-message">
+                💡 提示: 为获得最佳效果，建议录制10-20个不同句子的清晰语音样本，每个样本5-10秒。
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeVoiceCloneModal()">取消</button>
+                <button id="train-btn" class="btn btn-primary" onclick="trainVoiceModel()" disabled>
+                    <span id="train-text">开始训练</span>
+                    <div id="train-spinner" class="spinner hidden"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Global state variables
+        var audioFile = null;
+        var isProcessing = false;
+        var processingStep = 0;
+        var selectedPreset = 'studio';
+        var isPlaying = false;
+        var currentTrack = 'original';
+        var processedTracks = {};
+        var voiceClones = [
+            {
+                id: 1,
+                name: '我的声音模型 #1',
+                quality: 94,
+                trainingDate: '2024-08-15',
+                samples: 12,
+                duration: '15分钟'
+            },
+            {
+                id: 2,
+                name: '专业配音声音',
+                quality: 96,
+                trainingDate: '2024-08-10',
+                samples: 20,
+                duration: '25分钟'
+            }
+        ];
+        var selectedVoiceClone = null;
+        var isRecording = false;
+        var recordedChunks = [];
+        var mediaRecorder = null;
+        var recordingStream = null;
+        var isTrainingVoice = false;
+
+        var presets = {
+            studio: { 
+                name: '🏢 录音棚级', 
+                desc: '99%频响 + 97%动态 + 98%立体成像',
+                settings: { frequency: 99, dynamics: 97, stereo: 98 }
+            },
+            broadcast: { 
+                name: '📻 广播级', 
+                desc: '平衡清晰度与兼容性，适合播客和广播',
+                settings: { frequency: 85, dynamics: 90, stereo: 80 }
+            },
+            hifi: { 
+                name: '🎧 Hi-Fi级', 
+                desc: '高保真音乐欣赏，完美音质还原',
+                settings: { frequency: 95, dynamics: 95, stereo: 95 }
+            },
+            voice: { 
+                name: '🗣️ 配音专用', 
+                desc: '专为语音配音优化，增强语音清晰度',
+                settings: { frequency: 88, dynamics: 92, stereo: 75 }
+            },
+            custom: { 
+                name: '⚙️ 自定义', 
+                desc: '根据个人喜好精细调节各项参数',
+                settings: { frequency: 90, dynamics: 90, stereo: 90 }
+            }
+        };
+
+        var processingSteps = [
+            '🎵 音频特征分析',
+            '🎭 声音克隆应用', 
+            '✨ 音质AI提升',
+            '🔇 智能降噪处理',
+            '🎧 3D空间增强',
+            '⚡ 动态范围优化'
+        ];
+
+        var outputTracks = [
+            { key: 'original', name: '🎤 人声轨道 (原声)', desc: '原始人声，高品质分离' },
+            { key: 'cloned', name: '🎭 人声轨道 (AI克隆)', desc: '您的声音版本，94%相似度' },
+            { key: 'accompaniment', name: '🎵 伴奏轨道', desc: 'AI增强的伴奏，立体感更强' },
+            { key: 'drums', name: '🥁 鼓点轨道', desc: '清晰有力的鼓点分离' },
+            { key: 'bass', name: '🎸 贝斯轨道', desc: '深沉饱满的低频表现' },
+            { key: 'instruments', name: '🎹 其他乐器', desc: '完整的乐器声部分离' }
+        ];
+
+        // Initialize the app
+        function init() {
+            renderPresets();
+            renderVoiceClones();
+            updateProcessButton();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            // Enhancement strength slider
+            document.getElementById('enhancement-strength').oninput = function() {
+                var value = this.value;
+                document.getElementById('strength-value').textContent = value + '%';
+            };
+        }
+
+        function renderPresets() {
+            var grid = document.getElementById('presets-grid');
+            grid.innerHTML = '';
+            
+            for (var key in presets) {
+                var preset = presets[key];
+                var div = document.createElement('div');
+                div.className = 'preset-card' + (selectedPreset === key ? ' selected' : '');
+                div.onclick = function(k) { 
+                    return function() { selectPreset(k); }; 
+                }(key);
+                div.innerHTML = '<h3 style="margin-bottom: 4px; font-weight: 500;">' + preset.name + '</h3>' +
+                    '<p style="color: rgb(191, 219, 254); font-size: 0.875rem;">' + preset.desc + '</p>';
+                grid.appendChild(div);
+            }
+        }
+
+        function renderVoiceClones() {
+            var list = document.getElementById('voice-clones-list');
+            list.innerHTML = '';
+            
+            for (var i = 0; i < voiceClones.length; i++) {
+                var clone = voiceClones[i];
+                var div = document.createElement('div');
+                div.className = 'voice-clone-item' + (selectedVoiceClone && selectedVoiceClone.id === clone.id ? ' selected' : '');
+                
+                var deleteBtn = clone.id > 2 ? 
+                    '<button class="delete-btn" onclick="deleteVoiceClone(' + clone.id + ')"><svg data-lucide="trash-2" style="width: 16px; height: 16px;"></svg></button>' : '';
+                
+                div.innerHTML = 
+                    '<div style="display: flex; align-items: center; justify-content: space-between;">' +
+                        '<div style="flex: 1;" onclick="selectVoiceClone(' + clone.id + ')">' +
+                            '<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">' +
+                                '<svg data-lucide="user-check" style="width: 20px; height: 20px; color: rgb(196, 144, 254);"></svg>' +
+                                '<h3 style="font-weight: 500;">' + clone.name + '</h3>' +
+                                '<span class="quality-badge">' + clone.quality + '%</span>' +
+                            '</div>' +
+                            '<div class="voice-info">' +
+                                '<div>训练日期: ' + clone.trainingDate + '</div>' +
+                                '<div>样本数: ' + clone.samples + '个</div>' +
+                                '<div>训练时长: ' + clone.duration + '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        deleteBtn +
+                    '</div>';
+                list.appendChild(div);
+            }
+            
+            lucide.createIcons();
+        }
+
+        function selectPreset(key) {
+            selectedPreset = key;
+            renderPresets();
+        }
+
+        function selectVoiceClone(id) {
+            for (var i = 0; i < voiceClones.length; i++) {
+                if (voiceClones[i].id === id) {
+                    selectedVoiceClone = voiceClones[i];
+                    break;
+                }
+            }
+            renderVoiceClones();
+            updateSelectedVoiceInfo();
+        }
+
+        function updateSelectedVoiceInfo() {
+            var info = document.getElementById('selected-voice-info');
+            var indicator = document.getElementById('voice-clone-indicator');
+            
+            if (selectedVoiceClone) {
+                info.classList.remove('hidden');
+                indicator.classList.remove('hidden');
+                document.getElementById('selected-voice-name').textContent = selectedVoiceClone.name;
+                document.getElementById('selected-voice-quality').textContent = selectedVoiceClone.quality;
+                document.getElementById('current-voice-clone').textContent = selectedVoiceClone.name;
+            } else {
+                info.classList.add('hidden');
+                indicator.classList.add('hidden');
+            }
+        }
+
+        function deleteVoiceClone(id) {
+            if (confirm('确定要删除这个声音模型吗？')) {
+                voiceClones = voiceClones.filter(function(clone) {
+                    return clone.id !== id;
+                });
+                if (selectedVoiceClone && selectedVoiceClone.id === id) {
+                    selectedVoiceClone = null;
+                }
+                renderVoiceClones();
+                updateSelectedVoiceInfo();
+            }
+        }
+
+        function handleFileUpload(event) {
+            var file = event.target.files[0];
+            if (file && file.type.startsWith('audio/')) {
+                audioFile = file;
+                
+                var fileInfo = document.getElementById('file-info');
+                var fileName = document.getElementById('file-name');
+                var fileSize = document.getElementById('file-size');
+                
+                fileName.textContent = file.name;
+                fileSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+                fileInfo.classList.remove('hidden');
+                
+                var audioPlayer = document.getElementById('audio-player');
+                var url = URL.createObjectURL(file);
+                audioPlayer.src = url;
+                
+                document.getElementById('audio-player-section').classList.remove('hidden');
+                updateProcessButton();
+            }
+        }
+
+        function updateProcessButton() {
+            var btn = document.getElementById('process-btn');
+            btn.disabled = !audioFile || isProcessing;
+        }
+
+        function togglePlayback() {
+            var audio = document.getElementById('audio-player');
+            var playIcon = document.getElementById('play-icon');
+            var pauseIcon = document.getElementById('pause-icon');
+            
+            if (isPlaying) {
+                audio.pause();
+                playIcon.style.display = '';
+                pauseIcon.style.display = 'none';
+            } else {
+                audio.play();
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = '';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function setPlayState(playing) {
+            isPlaying = playing;
+            var playIcon = document.getElementById('play-icon');
+            var pauseIcon = document.getElementById('pause-icon');
+            
+            if (playing) {
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = '';
+            } else {
+                playIcon.style.display = '';
+                pauseIcon.style.display = 'none';
+            }
+        }
+
+        function changeTrack() {
+            var selector = document.getElementById('track-selector');
+            currentTrack = selector.value;
+        }
+
+        function startProcessing() {
+            if (!audioFile || isProcessing) return;
+            
+            isProcessing = true;
+            processingStep = 0;
+            updateProcessButton();
+            
+            document.getElementById('processing-section').classList.remove('hidden');
+            simulateProcessing();
+        }
+
+        function simulateProcessing() {
+            renderProcessingSteps();
+            
+            function processStep(step) {
+                if (step >= processingSteps.length) {
+                    generateProcessedTracks();
+                    isProcessing = false;
+                    updateProcessButton();
+                    return;
+                }
+                
+                processingStep = step;
+                renderProcessingSteps();
+                
+                setTimeout(function() {
+                    processStep(step + 1);
+                }, 1500);
+            }
+            
+            processStep(0);
+        }
+
+        function renderProcessingSteps() {
+            var container = document.getElementById('processing-steps');
+            container.innerHTML = '';
+            
+            for (var i = 0; i < processingSteps.length; i++) {
+                var div = document.createElement('div');
+                div.className = 'processing-step' + (i <= processingStep ? ' active' : '');
+                
+                var indicator = '<div class="step-indicator' + (i <= processingStep ? ' completed' : '') + '">' +
+                    (i <= processingStep ? '✓' : (i + 1)) + '</div>';
+                
+                var spinner = i === processingStep ? 
+                    '<div style="margin-left: auto;"><div class="spinner"></div></div>' : '';
+                
+                div.innerHTML = indicator + '<span>' + processingSteps[i] + '</span>' + spinner;
+                container.appendChild(div);
+            }
+        }
+
+        function generateProcessedTracks() {
+            processedTracks = {};
+            var trackSelector = document.getElementById('track-selector');
+            
+            trackSelector.innerHTML = '<option value="original">原始音频</option>';
+            
+            for (var i = 0; i < outputTracks.length; i++) {
+                var track = outputTracks[i];
+                processedTracks[track.key] = {
+                    url: URL.createObjectURL(audioFile),
+                    quality: Math.floor(Math.random() * 10) + 90
+                };
+                
+                var option = document.createElement('option');
+                option.value = track.key;
+                option.textContent = track.name;
+                trackSelector.appendChild(option);
+            }
+            
+            renderOutputTracks();
+            document.getElementById('output-tracks-section').classList.remove('hidden');
+            document.getElementById('download-all-section').classList.remove('hidden');
+            document.getElementById('track-count').textContent = Object.keys(processedTracks).length;
+        }
+
+        function renderOutputTracks() {
+            var container = document.getElementById('output-tracks');
+            container.innerHTML = '';
+            
+            for (var i = 0; i < outputTracks.length; i++) {
+                var track = outputTracks[i];
+                if (processedTracks[track.key]) {
+                    var div = document.createElement('div');
+                    div.className = 'track-item';
+                    
+                    var cleanName = track.name.replace(/[🎤🎭🎵🥁🎸🎹]/g, '').trim();
+                    
+                    div.innerHTML = 
+                        '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">' +
+                            '<h4 style="font-weight: 500; font-size: 0.875rem;">' + track.name + '</h4>' +
+                            '<span class="quality-badge">' + processedTracks[track.key].quality + '%</span>' +
+                        '</div>' +
+                        '<p style="color: rgb(191, 219, 254); font-size: 0.75rem; margin-bottom: 8px;">' + track.desc + '</p>' +
+                        '<button class="btn btn-secondary" style="width: 100%; font-size: 0.875rem; padding: 8px;" onclick="downloadTrack(\'' + track.key + '\', \'' + cleanName + '\')">' +
+                            '<svg data-lucide="download" style="width: 16px; height: 16px;"></svg>' +
+                            '下载' +
+                        '</button>';
+                    container.appendChild(div);
+                }
+            }
+            
+            lucide.createIcons();
+        }
+
+        function downloadTrack(trackKey, trackName) {
+            if (processedTracks[trackKey] && processedTracks[trackKey].url) {
+                var link = document.createElement('a');
+                link.href = processedTracks[trackKey].url;
+                link.download = trackName + '_enhanced.wav';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else if (audioFile) {
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(audioFile);
+                link.download = trackName + '_' + audioFile.name;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        function downloadAll() {
+            var delay = 0;
+            for (var i = 0; i < outputTracks.length; i++) {
+                var track = outputTracks[i];
+                if (processedTracks[track.key]) {
+                    (function(t) {
+                        setTimeout(function() {
+                            var cleanName = t.name.replace(/[🎤🎭🎵🥁🎸🎹]/g, '').trim();
+                            downloadTrack(t.key, cleanName);
+                        }, delay);
+                    })(track);
+                    delay += 500;
+                }
+            }
+        }
+
+        function showVoiceCloneModal() {
+            document.getElementById('voice-clone-modal').classList.remove('hidden');
+        }
+
+        function closeVoiceCloneModal() {
+            document.getElementById('voice-clone-modal').classList.add('hidden');
+            document.getElementById('voice-model-name').value = '';
+            recordedChunks = [];
+            isRecording = false;
+            updateRecordingState();
+            updateTrainButton();
+            if (recordingStream) {
+                recordingStream.getTracks().forEach(function(track) {
+                    track.stop();
+                });
+                recordingStream = null;
+            }
+        }
+
+        function toggleRecording() {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startRecording();
+            }
+        }
+
+        function startRecording() {
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(function(stream) {
+                    recordingStream = stream;
+                    mediaRecorder = new MediaRecorder(stream);
+                    
+                    var chunks = [];
+                    mediaRecorder.ondataavailable = function(e) {
+                        if (e.data.size > 0) {
+                            chunks.push(e.data);
+                        }
+                    };
+                    
+                    mediaRecorder.onstop = function() {
+                        var audioBlob = new Blob(chunks, { type: 'audio/wav' });
+                        recordedChunks.push(audioBlob);
+                        updateRecordedSamples();
+                        updateTrainButton();
+                    };
+                    
+                    mediaRecorder.start();
+                    isRecording = true;
+                    updateRecordingState();
+                })
+                .catch(function(err) {
+                    alert('无法访问麦克风，请检查权限设置');
+                });
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+            if (recordingStream) {
+                recordingStream.getTracks().forEach(function(track) {
+                    track.stop();
+                });
+            }
+            isRecording = false;
+            updateRecordingState();
+        }
+
+        function updateRecordingState() {
+            var btn = document.getElementById('record-btn');
+            var status = document.getElementById('record-status');
+            
+            if (isRecording) {
+                btn.classList.add('recording');
+                status.textContent = '录制中... 点击停止';
+            } else {
+                btn.classList.remove('recording');
+                status.textContent = '点击开始录制';
+            }
+        }
+
+        function updateRecordedSamples() {
+            var samplesDiv = document.getElementById('recorded-samples');
+            var countSpan = document.getElementById('sample-count');
+            
+            if (recordedChunks.length > 0) {
+                samplesDiv.classList.remove('hidden');
+                countSpan.textContent = recordedChunks.length;
+            } else {
+                samplesDiv.classList.add('hidden');
+            }
+        }
+
+        function updateTrainButton() {
+            var btn = document.getElementById('train-btn');
+            btn.disabled = recordedChunks.length === 0 || isTrainingVoice;
+        }
+
+        function trainVoiceModel() {
+            var modelName = document.getElementById('voice-model-name').value || '我的声音模型';
+            
+            isTrainingVoice = true;
+            document.getElementById('train-text').textContent = '训练中...';
+            document.getElementById('train-spinner').classList.remove('hidden');
+            updateTrainButton();
+            
+            setTimeout(function() {
+                var newVoiceClone = {
+                    id: Date.now(),
+                    name: modelName,
+                    quality: Math.floor(Math.random() * 10) + 90,
+                    trainingDate: new Date().toISOString().split('T')[0],
+                    samples: recordedChunks.length,
+                    duration: (Math.floor(Math.random() * 20) + 10) + '分钟'
+                };
+                
+                voiceClones.push(newVoiceClone);
+                isTrainingVoice = false;
+                document.getElementById('train-text').textContent = '开始训练';
+                document.getElementById('train-spinner').classList.add('hidden');
+                
+                closeVoiceCloneModal();
+                renderVoiceClones();
+            }, 3000);
+        }
+
+        // Initialize the app when page loads
+        window.onload = function() {
+            init();
+        };
+    </script>
+</body>
+</html>
